@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한눈에 — AI 공공행동 가이드</title>
+  <style>
+    /* ===== 기본 설정 ===== */
+    :root {
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --green: #16a34a;
+      --green-light: #f0fdf4;
+      --gray: #6b7280;
+      --gray-light: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --font-size: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      font-size: var(--font-size);
+      color: var(--text);
+      background: #f3f4f6;
+      min-height: 100vh;
+    }
+
+    /* ===== 접근성 큰 글씨 모드 ===== */
+    body.large-text {
+      --font-size: 20px;
+    }
+
+    /* ===== 헤더 ===== */
+    header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: var(--text);
+    }
+
+    .access-btn {
+      background: var(--blue-light);
+      color: var(--blue);
+      border: 1.5px solid var(--blue);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .access-btn:hover {
+      background: #dbeafe;
+    }
+
+    /* ===== 화면 전환 ===== */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* ===== 1. 업로드 화면 ===== */
+    #upload-screen {
+      max-width: 600px;
+      margin: 60px auto;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-size: 2em;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .hero-sub {
+      color: var(--gray);
+      font-size: 1rem;
+      margin-bottom: 48px;
+      line-height: 1.6;
+    }
+
+    .upload-box {
+      border: 2.5px dashed var(--blue);
+      border-radius: 16px;
+      background: var(--blue-light);
+      padding: 48px 32px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-bottom: 24px;
+    }
+
+    .upload-box:hover {
+      background: #dbeafe;
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .upload-box h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .upload-box p {
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .sample-btn {
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .sample-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .sample-notice {
+      margin-top: 12px;
+      color: var(--gray);
+      font-size: 0.82rem;
+    }
+
+    .doc-types {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+
+    .doc-tag {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.83rem;
+      color: var(--gray);
+    }
+
+    /* ===== 2. 로딩 화면 ===== */
+    #loading-screen {
+      max-width: 480px;
+      margin: 120px auto;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 56px;
+      height: 56px;
+      border: 5px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 24px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-steps {
+      text-align: left;
+      background: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-top: 32px;
+      border: 1px solid var(--border);
+    }
+
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      color: var(--gray);
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .loading-step:last-child {
+      border-bottom: none;
+    }
+
+    .loading-step.done {
+      color: var(--green);
+    }
+
+    .loading-step.active {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* ===== 3. 결과 화면 ===== */
+    #result-screen {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    .result-header {
+      background: white;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .doc-badge {
+      background: var(--blue-light);
+      color: var(--blue);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .result-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* 섹션 공통 */
+    .section {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .section h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .easy-text {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    /* 원문 비교 */
+    .compare-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .original-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #92400e;
+    }
+
+    .easy-box {
+      background: var(--blue-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #1e40af;
+    }
+
+    .box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      opacity: 0.7;
+    }
+
+    /* 행동 카드 */
+    .action-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .action-card:hover {
+      border-color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .step-num {
+      background: var(--blue);
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .action-card-body h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .action-card-body p {
+      font-size: 0.85rem;
+      color: var(--gray);
+      line-height: 1.5;
+    }
+
+    .action-time {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* 마감일 */
+    .deadline-box {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .deadline-icon {
+      font-size: 2rem;
+    }
+
+    .deadline-date {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #dc2626;
+    }
+
+    .deadline-sub {
+      font-size: 0.85rem;
+      color: #b91c1c;
+    }
+
+    /* 체크리스트 */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .check-item:hover {
+      background: var(--gray-light);
+    }
+
+    .check-item.checked {
+      background: var(--green-light);
+      border-color: #86efac;
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .check-item.checked .check-box {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+
+    .check-label {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .check-item.checked .check-label {
+      text-decoration: line-through;
+      color: var(--gray);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      color: var(--gray);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    /* 원문 근거 */
+    .source-box {
+      background: var(--gray-light);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: #374151;
+      border-left: 3px solid var(--blue);
+    }
+
+    .source-ref {
+      font-size: 0.78rem;
+      color: var(--blue);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* 문의처 */
+    .contact-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .contact-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .contact-num {
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* AI 면책 */
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--gray);
+      text-align: center;
+      margin-top: 32px;
+      line-height: 1.6;
+    }
+
+    /* 반응형 */
+    @media (max-width: 540px) {
+      .compare-box {
+        grid-template-columns: 1fr;
+      }
+      .hero-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 헤더 -->
+  <header>
+    <div class="logo">한눈에<span> AI</span></div>
+    <button class="access-btn" onclick="toggleFontSize()" id="accessBtn">🔠 큰 글씨 모드</button>
+  </header>
+
+  <!-- ===== 화면 1: 업로드 ===== -->
+  <div id="upload-screen" class="screen active">
+    <div style="text-align:center; margin-bottom: 32px;">
+      <h1 class="hero-title">공공문서를<br>지금 해야 할 행동으로</h1>
+      <p class="hero-sub">복잡한 안내문을 올리면 AI가<br>해야 할 일·준비서류·마감일을 바로 알려드려요.</p>
+    </div>
+
+    <div class="upload-box" onclick="startDemo()">
+      <div class="upload-icon">📄</div>
+      <h2>공공문서를 올려주세요</h2>
+      <p>사진 촬영 또는 PDF 업로드 가능<br>분석 후 즉시 삭제됩니다</p>
+    </div>
+
+    <button class="sample-btn" onclick="startDemo()">📋 샘플 문서로 체험하기</button>
+    <p class="sample-notice">건강보험 보험료 조정 안내문 예시로 바로 체험할 수 있어요</p>
+
+    <div class="doc-types">
+      <span class="doc-tag">✅ 건강보험</span>
+      <span class="doc-tag">✅ 국민연금</span>
+      <span class="doc-tag">✅ 주민센터 복지</span>
+      <span class="doc-tag">🔜 고용·실업급여</span>
+    </div>
+  </div>
+
+  <!-- ===== 화면 2: 로딩 ===== -->
+  <div id="loading-screen" class="screen">
+    <div class="spinner"></div>
+    <h2 style="font-size:1.2rem; font-weight:700; margin-bottom:8px;">문서를 분석하고 있어요</h2>
+    <p style="color: var(--gray); font-size:0.9rem;">잠깐만 기다려 주세요</p>
+
+    <div class="loading-steps">
+      <div class="loading-step done" id="step1">✅ &nbsp;문서 내용 인식 완료</div>
+      <div class="loading-step active" id="step2">⏳ &nbsp;핵심 정보 추출 중...</div>
+      <div class="loading-step" id="step3">○ &nbsp;쉬운 말로 변환</div>
+      <div class="loading-step" id="step4">○ &nbsp;행동 순서 정리</div>
+    </div>
+  </div>
+
+  <!-- ===== 화면 3: 결과 ===== -->
+  <div id="result-screen" class="screen">
+
+    <!-- 문서 유형 -->
+    <div class="result-header">
+      <span class="doc-badge">건강보험</span>
+      <h2>보험료 조정 신청 안내</h2>
+    </div>
+
+    <!-- 쉬운 말 설명 + 원문 비교 -->
+    <div class="section">
+      <div class="section-label">이 문서는 무엇인가요?</div>
+      <p class="easy-text">최근 소득이 줄었다면, <strong>보험료를 낮춰달라고 신청할 수 있어요.</strong><br>
+      소득이 줄었다는 서류를 내면 됩니다.</p>
+
+      <div class="compare-box" style="margin-top:16px;">
+        <div class="original-box">
+          <div class="box-label">원문</div>
+          보험료 조정 신청을 위해 소득변동을 입증할 수 있는 서류를 제출하여야 하며, 해당 연도 보험료 조정 신청 기한 내에 접수하여야 합니다.
+        </div>
+        <div class="easy-box">
+          <div class="box-label">쉬운 말</div>
+          소득이 줄었으면, 증명 서류를 준비해서 기한 안에 신청하세요.
+        </div>
+      </div>
+    </div>
+
+    <!-- 지금 해야 할 일 -->
+    <div class="section">
+      <div class="section-label">지금 해야 할 일</div>
+      <div class="action-cards">
+        <div class="action-card">
+          <div class="step-num">1</div>
+          <div class="action-card-body">
+            <h4>소득이 줄었는지 확인하세요</h4>
+            <p>작년보다 소득이 줄었다면 신청 대상입니다.</p>
+            <div class="action-time">⏱ 예상 시간: 2분</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="step-num">2</div>
+          <div class="action-card-body">
+            <h4>소득 감소 증빙서류를 준비하세요</h4>
+            <p>사업 폐업, 퇴직, 휴직 등을 증명하는 서류가 필요합니다.</p>
+            <div class="action-time">⏱ 예상 시간: 10분</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="step-num">3</div>
+          <div class="action-card-body">
+            <h4>기한 안에 신청하세요</h4>
+            <p>국민건강보험공단 방문 또는 홈페이지 온라인 신청 가능합니다.</p>
+            <div class="action-time">⏱ 예상 시간: 15분</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="step-num">4</div>
+          <div class="action-card-body">
+            <h4>모르겠으면 전화하세요</h4>
+            <p>국민건강보험공단 고객센터 ☎ 1577-1000</p>
+            <div class="action-time">⏱ 평일 09:00 – 18:00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 마감일 -->
+    <div class="section">
+      <div class="section-label">언제까지 해야 하나요?</div>
+      <div class="deadline-box">
+        <div class="deadline-icon">📅</div>
+        <div>
+          <div class="deadline-date">2026년 8월 20일 (목)</div>
+          <div class="deadline-sub">오늘부터 20일 남았어요 — 서두르세요!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 준비서류 체크리스트 -->
+    <div class="section">
+      <div class="section-label">무엇을 준비해야 하나요?</div>
+      <div class="checklist" id="checklist">
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <span class="check-label">신분증 (주민등록증 또는 여권)</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <span class="check-label">소득 감소 증빙서류 (퇴직증명서, 폐업사실증명원 등)</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <span class="check-label">보험료 조정 신청서 (공단 방문 시 현장 작성 가능)</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <span class="check-label">가족관계증명서 (세대원 포함 신청 시)</span>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="progress-text" id="progressText">0 / 4 완료</div>
+    </div>
+
+    <!-- 원문 근거 -->
+    <div class="section">
+      <div class="section-label">원문 근거</div>
+      <div class="source-box">
+        보험료 조정 신청을 위해 소득변동을 입증할 수 있는 서류를 제출하여야 하며, 해당 연도 보험료 조정 신청 기한 내에 접수하여야 합니다. 기한을 초과할 경우 당해 연도 소급 적용이 불가합니다.
+      </div>
+      <div class="source-ref">📎 원문 1페이지 3항에서 확인</div>
+    </div>
+
+    <!-- 문의처 -->
+    <div class="section">
+      <div class="section-label">어디에 문의하나요?</div>
+      <div class="contact-box">
+        <div>
+          <div class="contact-name">국민건강보험공단</div>
+          <div style="font-size:0.82rem; color:var(--gray);">평일 09:00 – 18:00</div>
+        </div>
+        <div class="contact-num">☎ 1577-1000</div>
+      </div>
+      <div class="contact-box">
+        <div>
+          <div class="contact-name">온라인 신청</div>
+          <div style="font-size:0.82rem; color:var(--gray);">nhis.or.kr → 민원여기요</div>
+        </div>
+        <div style="font-size:1.2rem;">🌐</div>
+      </div>
+    </div>
+
+    <p class="disclaimer">
+      ⚠️ 이 서비스는 AI가 원문을 바탕으로 안내한 내용입니다.<br>
+      날짜·금액·자격조건은 반드시 공식 기관에서 최종 확인하세요.
+    </p>
+
+  </div><!-- end result-screen -->
+
+
+  <script>
+    // ===== 화면 전환 =====
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // ===== 샘플 체험 시작 =====
+    function startDemo() {
+      showScreen('loading-screen');
+      // 로딩 단계 애니메이션
+      setTimeout(() => {
+        document.getElementById('step2').className = 'loading-step done';
+        document.getElementById('step2').textContent = '✅  핵심 정보 추출 완료';
+        document.getElementById('step3').className = 'loading-step active';
+        document.getElementById('step3').textContent = '⏳  쉬운 말로 변환 중...';
+      }, 800);
+      setTimeout(() => {
+        document.getElementById('step3').className = 'loading-step done';
+        document.getElementById('step3').textContent = '✅  쉬운 말로 변환 완료';
+        document.getElementById('step4').className = 'loading-step active';
+        document.getElementById('step4').textContent = '⏳  행동 순서 정리 중...';
+      }, 1600);
+      setTimeout(() => {
+        document.getElementById('step4').className = 'loading-step done';
+        document.getElementById('step4').textContent = '✅  행동 순서 정리 완료';
+      }, 2400);
+      setTimeout(() => {
+        showScreen('result-screen');
+      }, 3000);
+    }
+
+    // ===== 체크리스트 =====
+    function toggleCheck(item) {
+      item.classList.toggle('checked');
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const items = document.querySelectorAll('.check-item');
+      const checked = document.querySelectorAll('.check-item.checked').length;
+      const total = items.length;
+      const pct = (checked / total) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressText').textContent = checked + ' / ' + total + ' 완료';
+    }
+
+    // ===== 접근성 큰 글씨 모드 =====
+    let isLarge = false;
+    function toggleFontSize() {
+      isLarge = !isLarge;
+      document.documentElement.style.fontSize = isLarge ? '20px' : '16px';
+      document.getElementById('accessBtn').textContent = isLarge ? '🔡 일반 글씨' : '🔠 큰 글씨 모드';
+    }
+  </script>
+
+</body>
+</html>
