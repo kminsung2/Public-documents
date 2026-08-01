@@ -4,7 +4,7 @@
 
 복잡한 공공문서를 쉬운 말로 바꾸고, 사용자가 실제로 해야 할 행동·준비서류·마감일을 단계별로 안내합니다.
 
-**[사이트 바로가기](https://kminsung2.github.io/Public-documents)**
+**[사이트 바로가기](https://kminsung2.github.io/Public-documents/index.html)**
 
 > 2026 공공기관 AI 혁신 챌린지 출품 준비 중 — 현재 샘플 데이터 기반 프로토타입
 
